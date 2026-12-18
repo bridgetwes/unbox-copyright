@@ -1,8 +1,0 @@
-{
-    "name": "your-vendor/your-plugin-name",
-    "description": "Your plugin description",
-    "type": "wordpress-plugin",
-    "config": {
-        "vendor-dir": "vendor"
-    }
-}

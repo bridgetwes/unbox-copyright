@@ -14,12 +14,32 @@ jobs:
     steps:
     - uses: actions/checkout@v2
     
-    - name: Install Composer Dependencies
-      run: composer install --no-dev --optimize-autoloader
+    # - name: Install Composer Dependencies
+    #  run: composer install --no-dev --optimize-autoloader
     
     - name: Create Zip
+      id: package
       run: |
-        zip -r unbox-copyright.zip . -x "*/node_modules/*" "*.git*" ".github/*" ".DS_Store" "composer.json" "composer.lock" "package.json" "package-lock.json" 2>/dev/null || :
+        SLUG="unbox-copyright"
+        VERSION="${GITHUB_REF_NAME#v}"
+        ASSET="${SLUG}-${VERSION}.zip"
+        STAGE="$(mktemp -d)"
+        mkdir -p "${STAGE}/${SLUG}"
+        rsync -a \
+          --exclude '.git' \
+          --exclude '.github' \
+          --exclude '.DS_Store' \
+          --exclude 'node_modules' \
+          --exclude 'composer.json' \
+          --exclude 'composer.lock' \
+          --exclude 'package.json' \
+          --exclude 'package-lock.json' \
+          ./ "${STAGE}/${SLUG}/"
+        (
+          cd "${STAGE}"
+          zip -r "${GITHUB_WORKSPACE}/${ASSET}" "${SLUG}"
+        )
+        echo "asset=${ASSET}" >> "$GITHUB_OUTPUT"
       
     - name: Create Release
       id: create_release
@@ -38,6 +58,6 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./unbox-copyright.zip
-        asset_name: unbox-copyright.zip
-        asset_content_type: application/zip 
+        asset_path: ./${{ steps.package.outputs.asset }}
+        asset_name: ${{ steps.package.outputs.asset }}
+        asset_content_type: application/zip
