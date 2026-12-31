@@ -4,7 +4,7 @@
  * Description:       WordPress Block that sets up a copyright line with auto updating year, site name, and tagline pulled from Settings -> General
  * Requires at least: 6.7
  * Requires PHP:      7.4
- * Version:           1.3.23
+ * Version:           1.4
  * Author:            Bridget Wessel
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -51,14 +51,14 @@ function unbox_copyright_add_dependency_warning($links, $file) {
  * @return string
  */
 function unbox_copyright_default_text() {
-	return __( '©[current year] [site title]. All rights reserved.', 'unbox' );
+	return __( '©[current year] [site title] [tag line]. All rights reserved.', 'unbox' );
 }
 
 /**
  * Use the default line when the saved block has no text.
  *
- * The editor fallback is not written into post content until the field changes,
- * so an unedited block is stored as an empty paragraph.
+ * Older unedited blocks were stored as an empty paragraph because the editor
+ * showed the default without writing it into post content.
  *
  * @param string $content Saved block HTML.
  * @return string
@@ -90,6 +90,64 @@ function unbox_copyright_with_default_text( $content ) {
 }
 
 /**
+ * Whether the saved block still has the older static HTML.
+ *
+ * Existing footer templates keep that markup until they are saved again.
+ * New dynamic blocks store the copyright line in attributes and save no HTML.
+ *
+ * @param string $content Saved block HTML.
+ * @return bool
+ */
+function unbox_copyright_has_saved_markup( $content ) {
+	return '' !== trim( (string) $content );
+}
+
+/**
+ * Whether the copyright line has no visible text.
+ *
+ * @param string $input Copyright line.
+ * @return bool
+ */
+function unbox_copyright_is_empty_text( $input ) {
+	$plain = str_replace( "\xc2\xa0", '', trim( wp_strip_all_tags( (string) $input ) ) );
+
+	return '' === $plain;
+}
+
+/**
+ * Copyright line from block attributes.
+ *
+ * Missing input uses the default for a new block. An empty string means the
+ * field was cleared, so the default is not restored.
+ *
+ * @param array $block_attributes Block attributes.
+ * @return string
+ */
+function unbox_copyright_get_input_text( $block_attributes ) {
+	if ( ! array_key_exists( 'input', $block_attributes ) ) {
+		return esc_html( unbox_copyright_default_text() );
+	}
+
+	$input = (string) $block_attributes['input'];
+
+	if ( unbox_copyright_is_empty_text( $input ) ) {
+		return '';
+	}
+
+	return $input;
+}
+
+/**
+ * Render a dynamic copyright block from attributes.
+ *
+ * @param array $block_attributes Block attributes.
+ * @return string
+ */
+function unbox_copyright_render_from_attributes( $block_attributes ) {
+	return '<p ' . get_block_wrapper_attributes() . '>' . unbox_copyright_get_input_text( $block_attributes ) . '</p>';
+}
+
+/**
  * Renders the `unbox-copyright` on the server.
  *
  * @link   https://developer.wordpress.org/reference/functions/current_datetime/
@@ -108,11 +166,16 @@ if ( ! function_exists( 'unbox_copyright_render_block_dynamic_year_block' ) ) {
 		$sitename = esc_html( get_bloginfo( 'name' ) );
 		$tagline  = esc_html( get_bloginfo( 'description' ) );
 
+		// Keep rendering saved HTML from existing templates and posts.
+		// Newly saved blocks have no inner HTML, so build the paragraph here.
+		$output = unbox_copyright_has_saved_markup( $content )
+			? unbox_copyright_with_default_text( $content )
+			: unbox_copyright_render_from_attributes( $block_attributes );
+
 		// Perform case-insensitive replacements on the content.
 		// This allows users to type [current year], [Current Year], [CURRENT YEAR], etc.
 		// Using str_ireplace() is safer than regex as it doesn't interpret special characters.
 		// Replace [tag line] last so a tagline cannot be altered by the other tokens.
-		$output = unbox_copyright_with_default_text( $content );
 		$output = str_ireplace( '[current year]', $dynamic_year, $output );
 		$output = str_ireplace( '[site title]', $sitename, $output );
 		$output = str_ireplace( '[tag line]', $tagline, $output );

@@ -1,16 +1,28 @@
 === Unbox Copyright ===
 Contributors:      Bridget Wessel
 Tags:              block
-Tested up to:      6.7.2
-Stable tag:        1.3.23
+Tested up to:      7.2
+Stable tag:        1.4
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-WordPress Block to set up a copyright line with auto updating year and Site Title pulled from Settings -> General
+Easily add a dynamic copyright line to your WordPress block theme. Simply insert the Copyright block into your footer template part and enter your desired copyright text.
 
-Useful in Block Themes to add a copyright line in your footer template part. Add the block and enter a copyright line. If you want the year to auto update, replace the year in your copyright line with [current year]. If you want to use the Site's Name, found in Settings -> General in your copyright line, replace the site title with [site title]. Both replacements will auto update when either change.
+Use the following placeholders to keep your copyright information automatically up to date:
+
+[current year] – Displays the current year and updates automatically each year.
+[site title] – Displays your Site Title as defined under Settings → General.
+[tag line] – Displays your site's Tagline as defined under Settings → General.
+
+The Site Title and Tagline automatically reflect any changes made to your WordPress settings.
+
+Example:
+
+© [current year] [site title] [tag line]. All rights reserved.
+
+Set it once and never worry about manually updating your copyright information again.
 
 == Installation ==
 
@@ -19,20 +31,28 @@ Useful in Block Themes to add a copyright line in your footer template part. Add
 3. Click "Upload Plugin" and select the zip file you downloaded.
 4. Activate the plugin through the 'Plugins' screen in WordPress
 5. Add the block where you want your copyright line to appear.
-6. Enter your copyright line.
-7. If you want the year to auto update, replace the year in your copyright line with [current year]. If you want to use the Site's Title, found in Settings -> General in your copyright line, replace the site title with [site title], replace tag line with [tag line]. Both replacements will auto update when either change.
-8. Plugin will auto update from GitHub when a new release is made.
+6. Enter your copyright line. Example: © [current year] [site title] [tag line]. All rights reserved.
 
 
 == Frequently Asked Questions ==
 
 = What are the codes that replace the current year and site title? =
 
-[current year] and [site title]. Example:
-Copyright ©[current year] [site title]. All Rights Reserved.
+[current year], [site title] [tag line]. 
+
+Example: ©[current year] [site title] [tag line]. All Rights Reserved.
 
 
 == Changelog ==
+
+= 1.4 = 
+* Date: 12/30/2026
+* Updated to latest @wordpress/scripts 
+* Set up switch from JS render to PHP render.
+
+= 1.3.23 = 
+* Date: 12/18/2026
+* Removed composer which was not needed and updated Github release to include version and unzip to folder without version and no random strings added.
 
 = 1.3.22 = 
 * Date: 11/13/2026

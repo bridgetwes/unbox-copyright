@@ -39,9 +39,7 @@
 	"attributes": {
 		"input": {
 			"type": "string",
-			"source": "html",
-			"selector": "p",
-			"default": "©[current year] [site title]. All rights reserved."
+			"default": "©[current year] [site title] [tag line]. All rights reserved."
 		}
 	},
 	"textdomain": "unbox",
